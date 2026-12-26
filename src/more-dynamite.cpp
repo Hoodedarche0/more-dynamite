@@ -20,7 +20,7 @@ static int MaxCharges(void*, const char*, int) { return g_charges; }
 
 MOD_LOADER_EXPORT int ModLoaderInit(const ModLoaderApi* api) {
     if (api->abi < 2) {
-        api->Log(kMod, "This mod needs Mod Loader 0.7.0 or newer. Run the newest ModLoaderSetup.exe.");
+        api->Log(kMod, "This mod needs a newer Backhoe. Run the newest BackhoeSetup.exe.");
         return 0;
     }
     if (!ModLoaderSame(api->build_id, kBuild)) {

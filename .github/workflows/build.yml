@@ -2,8 +2,13 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this version as a release
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -19,15 +24,23 @@ jobs:
           name: more-dynamite
           path: dist/more-dynamite.zip
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: more-dynamite
-      - run: gh release create "$GITHUB_REF_NAME" more-dynamite.zip --repo "$GITHUB_REPOSITORY" --title "More Dynamite $GITHUB_REF_NAME" --prerelease --notes "Test build for game build 8bc760ee0dcf. Needs Mod Loader."
+          path: out
+      - run: |
+          version=$(grep -oP '^version = \K[0-9]+\.[0-9]+\.[0-9]+' src/mod.ini)
+          # Stops here if this version is already out: a release is never replaced.
+          gh release create "v$version" out/more-dynamite.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "More Dynamite $version" --notes-file "docs/releases/$version.md"
         env:
           GH_TOKEN: ${{ github.token }}
