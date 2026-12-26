@@ -1,0 +1,23 @@
+# How More Dynamite works
+
+Addresses are offsets from the start of `dirttown.exe`, build `8bc760ee0dcf`. "Site" is the game's object for the world you are in.
+
+| What | Where |
+| --- | --- |
+| The limit, 3 unless the data file says otherwise | site `+0x116f8`, 32-bit |
+| The call that reads `max_charges` when a site loads | `0x6f380b`, calls `0x19ef3f0` |
+| Stops you: finding a hole, and two hints | `0xd35300`, `0xd35e7e`, `0xd366db`, `0xd37504` |
+| Checks a charge from any player, also over the network | function `0xd30e30`, reads the limit at `0xd31030` |
+| Fires your charges | function `0xd38380` |
+| Holes | list at site `+0x9e8`, count `+0x9f0`, 0xa0 bytes each: loaded `+0x34`, player `+0x48`, order `+0x80`, fire time `+0x84` |
+
+The mod makes two changes in memory:
+
+1. It takes over the call that reads `max_charges` and answers with the number from `config.ini`. All the places that stop you follow it.
+2. The check at `0xd31030` uses 99 instead of the setting. It runs on every player's game for every charge, so this lets players with different settings accept each other's charges. Your own limit still holds, because the game stops you before it gets there.
+
+Only holes with your player number count towards your limit. The hole list and the list built when firing both grow as needed, so there is no fixed room to run out of. The game sets off charges one after another, with its own delay between them.
+
+## After a game update
+
+Find the text `max_charges`: one place loads it, just before the call to hook. Find the text `max_charges loaded`: the check that leads there is the one to raise.
