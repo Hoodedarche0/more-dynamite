@@ -36,6 +36,7 @@ def main():
         z.write(dll, "more-dynamite/more-dynamite.dll")
         z.write(ROOT / "src/mod.ini", "more-dynamite/mod.ini")
         z.write(ROOT / "src/config.ini", "more-dynamite/config.ini")
+        z.write(ROOT / "src/settings.ini", "more-dynamite/settings.ini")
         z.write(ROOT / "LICENSE", "more-dynamite/LICENSE.txt")
     print("Built", DIST / "more-dynamite.zip")
 

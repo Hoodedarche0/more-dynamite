@@ -21,7 +21,7 @@ Load up to **12 charges at once** in [Dirt Town](https://store.steampowered.com/
 
 By hand instead: unzip it into the game's `mods` folder, so you get `mods\more-dynamite\more-dynamite.dll`.
 
-**Change the number:** edit `max_charges` in `mods\more-dynamite\config.ini`, then restart the game.
+**Change the number:** click **Settings** on More Dynamite in Backhoe. It counts the next time the game starts.
 **Remove it:** fire your charges, save, then delete the `mods\more-dynamite` folder.
 
 ## Good to know
