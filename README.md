@@ -4,7 +4,7 @@
 
 Load up to **12 charges at once** in [Dirt Town](https://store.steampowered.com/app/5275590/Dirt_Town/) instead of 3. You can pick any number from 3 to 99.
 
-> **Works in the game.** 6 charges confirmed on December 25 2026, playing alone. More than 6, and co-op, still need testing.
+> **Works in the game.** 12 charges confirmed on December 25 2026, playing alone. More than 12, and co-op, still need testing.
 
 | | |
 | --- | --- |
@@ -29,7 +29,7 @@ By hand instead: unzip it into the game's `mods` folder, so you get `mods\more-d
 - **The limit is per player.** With 5 players at 12 each, the crew can load 60.
 - **Friends can use different numbers.** Each player's setting is their own limit.
 - **Why everyone needs it:** each player's game counts the others' charges, and without the mod it refuses the fourth.
-- **Spread the holes out.** Charges go off almost together, but one by one. In a test with holes about 1.5 m apart, the first charge had already cleared most of the rock around its neighbours. Two of the 6 did nearly 90% of the work. Holes 5 to 6 m apart should break far more.
+- **Spread the holes out.** Charges go off almost together, but one by one, so a charge can clear the rock its neighbour was meant to break. In a test, charges 2 to 2.5 m apart broke about 21 m3 each, and charges 1 to 1.5 m apart about 13. A crater reaches up to 3 m out, so wider still should do better.
 - **Work up to big numbers.** Every blast throws rock and changes the ground for everyone. Try 6, then 12, before going higher, above all in co-op.
 - **Nothing else changes.** Drilling, blast size and the safe distance stay as they are.
 - A game update turns it off until the mod is updated. The game then runs normally, with 3 charges.
