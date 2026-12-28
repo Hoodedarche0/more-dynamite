@@ -21,3 +21,7 @@ Only holes with your player number count towards your limit. The hole list and t
 ## After a game update
 
 Find the text `max_charges`: one place loads it, just before the call to hook. Find the text `max_charges loaded`: the check that leads there is the one to raise.
+
+## Build `d92831bb5c11` (staging5, December 26 2026)
+
+The same two changes, in new places: the settings call at `0x6f648e`, and the check at `0xcb72ed`, which now uses register r10d. The limit is at site+`0xe100`.

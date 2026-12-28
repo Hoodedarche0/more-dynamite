@@ -17,6 +17,22 @@ static MS int HookCall(const char* mod, uint32_t call, uint32_t target, void* fn
     return CallPatch(call, target, game.base, stub, &p) && Patch(mod, &p, 1);
 }
 
+// The same places in each version of the game.
+struct Build {
+    const char* id; uint32_t name, read_call, read_int, load, water; std::vector<uint32_t> quiet; uint32_t alloc;
+    std::vector<std::pair<uint32_t, std::vector<uint8_t>>> own;   // what stops your own next charge: all read the one setting
+    uint32_t holes; bool behind; uint32_t deepest, limit, player;
+};
+static const Build kBuilds[] = {
+    { "8bc760ee0dcf", 0x1db37ea, 0x6f380b, 0x19ef3f0, 0xd30e30, 0xd30cf0, { 0x1aff790, 0x1cd0760, 0x1cb3930, 0x1cb6c90, 0x1cb3910 }, 0,
+      { { 0xd35300, { 0x39,0x86,0xf8,0x16,0x01,0x00 } }, { 0xd35e7e, { 0x39,0x86,0xf8,0x16,0x01,0x00 } }, { 0xd366db, { 0x39,0x86,0xf8,0x16,0x01,0x00 } } },
+      0x9e8, false, 0x116e0, 0x116f8, 0x15c14 },
+    { "d92831bb5c11", 0x1bae050, 0x6f648e, 0x746a50, 0xcb7110, 0xcb6fd0, { 0x197e0d0, 0xf4b500, 0x18a4bd8, 0x18a4bd0, 0x1b24c80, 0x1b24c70, 0x1b24c60, 0x1b24d70 }, 0x1b24ce0,
+      { { 0xcb8f26, { 0x44,0x39,0x81,0x00,0xe1,0x00,0x00 } }, { 0xcbf980, { 0x39,0x86,0x00,0xe1,0x00,0x00 } }, { 0xcbfb26, { 0x44,0x39,0x86,0x00,0xe1,0x00,0x00 } } },
+      0xad8, true, 0xe0e8, 0xe100, 0x11b14 },
+};
+static const Build* B;
+
 static uint8_t site[0x30000];
 enum { kHoles = 220, kHole = 0xa0 };
 static uint8_t holes[kHoles * kHole];
@@ -30,7 +46,7 @@ static int Load(int player, int already_by_others) {
         Put<float>(h, 0x30, 1.5f); Put<uint64_t>(h, 0x40, 1000 + i); Put<int32_t>(h, 0x58, -1); Put<int32_t>(h, 0x84, -1);
         if (i < already_by_others) { h[0x34] = 1; Put<int32_t>(h, 0x48, player + 1); }
     }
-    auto apply = (MS uint8_t (*)(uint8_t*, uint8_t*, int))(game.base + 0xd30e30);
+    auto apply = (MS uint8_t (*)(uint8_t*, uint8_t*, int))(game.base + B->load);
     int ok = 0;
     for (int i = already_by_others; i < kHoles; ++i) {
         uint8_t ask[0x80] = {}; ask[0] = 2; Put<uint64_t>(ask, 8, 1000 + i); Put<int32_t>(ask, 0x14, player);
@@ -42,24 +58,28 @@ static int Load(int player, int already_by_others) {
 }
 // Follows the call that reads the limit to whatever it now reaches.
 static int Limit() {
-    const uint8_t* c = game.base + 0x6f380b; CHECK(c[0] == 0xe8);
+    const uint8_t* c = game.base + B->read_call; CHECK(c[0] == 0xe8);
     return ((MS int (*)(void*, const char*, int))(c + 5 + *(int32_t*)(c + 1)))(0, "max_charges", 3);
 }
 int main(int c, char** v) {
     CHECK(c == 3);
-    game = Map(v[1], true); Image mod = Map(v[2], false);
+    game = Map(v[1], true); for (auto& k : kBuilds) if (!strcmp(k.id, game.build)) B = &k;
+    CHECK(B); printf("game %s\n", game.build); Image mod = Map(v[2], false);
     stub = (uint8_t*)mmap((void*)0x13ff00000, 4096, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
     CHECK(stub != MAP_FAILED);
     // Stand-ins: log lines and the text they build do nothing, no hole is under water, and the
     // number reader answers with its fallback, as it does when the data file has no such name.
-    CHECK(!strcmp((const char*)game.base + 0x1db37ea, "max_charges"));
-    for (uint32_t f : { 0x1aff790u, 0x1cd0760u, 0x1cb3930u, 0x1cb6c90u, 0x1cb3910u }) game.base[f] = 0xc3;
+    CHECK(!strcmp((const char*)game.base + B->name, "max_charges"));
+    for (uint32_t f : B->quiet) { const uint8_t same[] = { 0x48,0x89,0xc8,0xc3 }; memcpy(game.base + f, same, 4); }   // return the first thing given
+    static uint8_t scratch[4096]; if (B->alloc) { uint8_t c[] = { 0x48,0xb8,0,0,0,0,0,0,0,0, 0xc3 }; const uint8_t* s = scratch; memcpy(c + 2, &s, 8); memcpy(game.base + B->alloc, c, sizeof c); }
     const uint8_t no[] = { 0x31,0xc0,0xc3 }, fallback[] = { 0x44,0x89,0xc0,0xc3 };
-    memcpy(game.base + 0xd30cf0, no, 3); memcpy(game.base + 0x19ef3f0, fallback, 4);
+    memcpy(game.base + B->water, no, 3); memcpy(game.base + B->read_int, fallback, 4);
     // The places that stop your own fourth charge must all read the one setting.
-    for (uint32_t at : { 0xd35300u, 0xd35e7eu, 0xd366dbu }) { const uint8_t cmp[] = { 0x39,0x86,0xf8,0x16,0x01,0x00 }; CHECK(!memcmp(game.base + at, cmp, 6)); }
-    Put<uint8_t*>(site, 0x9e8, holes); Put<uint64_t>(site, 0x9f0, kHoles); Put<float>(site, 0x116e0, 1.5f);
-    Put<int32_t>(site, 0x116f8, Limit()); Put<int32_t>(site, 0x15c14, 0);
+    for (auto& p : B->own) CHECK(!memcmp(game.base + p.first, p.second.data(), p.second.size()));
+    static uint8_t list[0x400]; uint8_t* at = B->behind ? list : site + B->holes;
+    if (B->behind) Put<uint8_t*>(site, B->holes, list);
+    Put<uint8_t*>(at, 0, holes); Put<uint64_t>(at, 8, kHoles); Put<float>(site, B->deepest, 1.5f);
+    Put<int32_t>(site, B->limit, Limit()); Put<int32_t>(site, B->player, 0);
 
     CHECK(Limit() == 3 && Load(0, 0) == 3 && Load(1, 0) == 3 && Load(4, 9) == 3);
     puts("unmodified game: 3 each, refused at the 4th");
@@ -73,7 +93,7 @@ int main(int c, char** v) {
     const int want = v[0] && getenv("CHARGES") ? atoi(getenv("CHARGES")) : -1; setting = want;
     CHECK(init(&api));
     const int expect = want < 0 ? 12 : want < 3 ? 3 : want > 99 ? 99 : want;
-    CHECK(Limit() == expect); Put<int32_t>(site, 0x116f8, Limit());
+    CHECK(Limit() == expect); Put<int32_t>(site, B->limit, Limit());
     printf("  setting %d: you can load %d\n", want, Limit());
     for (int p = 0; p < 8; ++p) { CHECK(Load(p, 0) == 99); CHECK(Load(p, 60) == 99); }
     puts("  charges from players 1 to 8 are accepted up to 99 each, and refused after that\nall passed");
