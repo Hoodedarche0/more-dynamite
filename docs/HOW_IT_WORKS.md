@@ -18,6 +18,12 @@ The mod makes two changes in memory:
 
 Only holes with your player number count towards your limit. The hole list and the list built when firing both grow as needed, so there is no fixed room to run out of. The game sets off charges one after another, with its own delay between them.
 
+## Blast timing
+
+When you fire, `0xd38380` sorts your charges by the order they were loaded and gives each one a fire time: now, plus its place in the row times `stagger_ticks`. That number is at site `+0x5bc8`, 3 unless the data file says otherwise, and the game runs 60 ticks a second. The call that reads it is at `0x6f391d`. The mod answers it with the gap from `config.ini`, and leaves the call alone when that is 50, the game's own. On staging5 the call is at `0x6f6590`, the number at `+0x3e50` and the function at `0xcbab00`.
+
+Each player's game only times that player's own charges, so friends do not need the same gap.
+
 ## After a game update
 
 Find the text `max_charges`: one place loads it, just before the call to hook. Find the text `max_charges loaded`: the check that leads there is the one to raise.
