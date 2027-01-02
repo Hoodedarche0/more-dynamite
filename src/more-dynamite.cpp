@@ -1,4 +1,4 @@
-// More Dynamite: more than 3 loaded charges at once in Dirt Town, and a say in how fast they go off.
+// Powder Monkey: more than 3 loaded charges at once in Dirt Town, and a say in how fast they go off.
 //
 // The game reads its limit from a data file, once for each site. This mod takes over that one
 // read. Every player's game also counts the charges the others load, and refuses any over its

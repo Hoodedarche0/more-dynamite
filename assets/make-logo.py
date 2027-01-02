@@ -26,7 +26,7 @@ def star(cx, cy, points, out, inn, turn, fill):
 back = "\n".join(stick(x, 92, 34, 120) for x in (55, 91, 131, 167))
 front = "\n".join(stick(x, 112, 40, 112) for x in (42, 86, 130, 174))
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<title>More Dynamite</title>
+<title>Powder Monkey</title>
 <defs><clipPath id="c"><rect x="4" y="4" width="248" height="248" rx="52"/></clipPath></defs>
 <g clip-path="url(#c)">
 <rect width="256" height="256" fill="#1b6e3c"/>

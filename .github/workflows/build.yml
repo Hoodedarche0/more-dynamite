@@ -41,6 +41,6 @@ jobs:
           version=$(grep -oP '^version = \K[0-9]+\.[0-9]+\.[0-9]+' src/mod.ini)
           # Stops here if this version is already out: a release is never replaced.
           gh release create "v$version" out/more-dynamite.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "More Dynamite $version" --notes-file "docs/releases/$version.md"
+            --title "Powder Monkey $version" --notes-file "docs/releases/$version.md"
         env:
           GH_TOKEN: ${{ github.token }}

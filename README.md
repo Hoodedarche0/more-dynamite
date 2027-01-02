@@ -1,8 +1,10 @@
-<img src="assets/logo.png" width="128" alt="More Dynamite logo: a bundle of eight red sticks with a lit fuse">
+<img src="assets/logo.png" width="128" alt="Powder Monkey logo: a bundle of eight red sticks with a lit fuse">
 
-# More Dynamite
+# Powder Monkey
 
-Load up to **12 charges at once** in [Dirt Town](https://store.steampowered.com/app/5275590/Dirt_Town/) instead of 3. You can pick any number from 3 to 99.
+*Called More Dynamite until version 0.2.0. Its folder and its download keep the old name, so updates keep working.*
+
+Load up to **12 charges at once** in [Dirt Town](https://store.steampowered.com/app/5275590/Dirt_Town/) instead of 3. You can pick any number from 3 to 99, and how much time there is between them.
 
 > **Works in the game.** 12 charges confirmed on December 25 2026, playing alone. More than 12, and co-op, still need testing.
 
@@ -23,7 +25,7 @@ By hand instead: unzip it into the game's `mods` folder, so you get `mods\more-d
 
 **Blast timing (0.2.0):** set the time between charges, from 20 to 3000 thousandths of a second. The game uses 50. They go off in the order you loaded them, so load them in the order you want. Only the one who fires them needs to set it.
 
-**Change the number:** click **Settings** on More Dynamite in Backhoe. It counts the next time the game starts.
+**Change the number:** click **Settings** on Powder Monkey in Backhoe. It counts the next time the game starts.
 **Remove it:** fire your charges, save, then delete the `mods\more-dynamite` folder.
 
 ## Good to know

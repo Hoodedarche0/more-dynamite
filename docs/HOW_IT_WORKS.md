@@ -1,4 +1,4 @@
-# How More Dynamite works
+# How Powder Monkey works
 
 Addresses are offsets from the start of `dirttown.exe`, build `8bc760ee0dcf`. "Site" is the game's object for the world you are in.
 
